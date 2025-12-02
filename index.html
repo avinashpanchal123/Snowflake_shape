@@ -22,29 +22,23 @@
 <canvas id="myCanvas" width="600" height="600"></canvas>
 
 <script>
-// Get the canvas and the drawing tool
 const canvas = document.getElementById("myCanvas");
 const ctx = canvas.getContext("2d");
 
-// Move the pen to a point
 function goTo(x, y) {
   ctx.moveTo(x, y);
 }
 
-// Draw a line from where the pen is now to a new point
 function lineTo(x, y) {
   ctx.lineTo(x, y);
 }
 
-// This magic function draws one piece of the snowflake
 function koch(x1, y1, x2, y2, level) {
-  // If level is 0, just draw a straight line
   if (level === 0) {
     lineTo(x2, y2);
     return;
   }
 
-  // Find 3 points that split the line into 3 equal parts
   const dx = x2 - x1;
   const dy = y2 - y1;
 
@@ -54,44 +48,35 @@ function koch(x1, y1, x2, y2, level) {
   const x4 = x1 + 2 * dx / 3;
   const y4 = y1 + 2 * dy / 3;
 
-  // Make the bump (the triangle that sticks out)
-  const angle60 = Math.PI / 3; // 60 degrees in radians
+  const angle60 = Math.PI / 3;
   const bumpX = x3 + (x4 - x3) * Math.cos(angle60) - (y4 - y3) * Math.sin(angle60);
   const bumpY = y3 + (x4 - x3) * Math.sin(angle60) + (y4 - y3) * Math.cos(angle60);
 
-  // Draw the four smaller pieces (recursive magic!)
   koch(x1, y1, x3, y3, level - 1);
   koch(x3, y3, bumpX, bumpY, level - 1);
   koch(bumpX, bumpY, x4, y4, level - 1);
   koch(x4, y4, x2, y2, level - 1);
 }
 
-// Start drawing!
 ctx.strokeStyle = "white";
 ctx.lineWidth = 2;
 ctx.beginPath();
 
-// How many times do we want to add bumps? Try 0 to 5
-const depth = 4;   // ← Change this number and refresh!
+const depth = 1; 
 
-// Draw three sides of the big triangle (the snowflake has 3 sides)
 const size = 200;
 const height = size * Math.sqrt(3) / 2;
 
-// First side (bottom)
 goTo(300 - size / 2, 300 + height / 3);
 koch(300 - size / 2, 300 + height / 3, 300 + size / 2, 300 + height / 3, depth);
 
-// Second side (top-right)
 koch(300 + size / 2, 300 + height / 3, 300, 300 - height * 2 / 3, depth);
 
-// Third side (top-left)
 koch(300, 300 - height * 2 / 3, 300 - size / 2, 300 + height / 3, depth);
 
-ctx.closePath();  // connect the last point to the first
-ctx.stroke();     // draw everything
+ctx.closePath();  
+ctx.stroke();  
 
-// Add a fun title
 ctx.font = "bold 40px Arial";
 ctx.fillStyle = "lightblue";
 ctx.textAlign = "center";
